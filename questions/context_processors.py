@@ -1,9 +1,5 @@
-from . import data
+from .models import Tag
 
 
 def sidebar(request):
-    """Блоки правой колонки, нужны на всех страницах."""
-    return {
-        'popular_tags': data.get_popular_tags(),
-        'best_members': data.get_best_members(),
-    }
+    return {'popular_tags': Tag.objects.popular()[:10]}
