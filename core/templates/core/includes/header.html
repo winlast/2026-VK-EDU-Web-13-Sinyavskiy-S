@@ -30,7 +30,8 @@
             {% else %}
                 <span title="Войдите, чтобы задать вопрос"><button type="button" class="btn btn-warning btn-ask" disabled>Задать вопрос</button></span>
                 <div class="user-block">
-                    <a href="{% url 'login' %}?next={{ request.get_full_path|urlencode:'' }}" class="btn btn-sm btn-outline-light">Войти</a>
+                    {% url 'login' as login_url %}
+                    <a href="{{ login_url }}{% if request.path != login_url %}?next={{ request.get_full_path|urlencode:'' }}{% elif next %}?next={{ next|urlencode:'' }}{% endif %}" class="btn btn-sm btn-outline-light">Войти</a>
                     <a href="{% url 'signup' %}" class="btn btn-sm btn-light text-primary">Регистрация</a>
                 </div>
             {% endif %}
