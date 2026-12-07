@@ -1,25 +1,34 @@
 # BMSTU Forum
 
-Учебный форум для студентов Бауманки.
+Учебный форум для студентов Бауманки. На этом этапе страницы Django показывают данные-заглушки.
 
-## Запуск
+## Запуск через Docker
 
-Откройте `public/index.html` в браузере. Статика и Bootstrap лежат в `public/static/`.
-
-Можно открыть макеты через локальный сервер.
+При первом запуске скопируйте `.env.example` в `.env`.
 
 ```bash
-python3 -m http.server 8000 --directory public
+cp .env.example .env
+docker compose up --build
 ```
 
-Перейдите на [localhost:8000](http://localhost:8000/).
+## Локальный запуск
+
+Нужен Python 3.12. Если `.env` уже создан, повторно копировать его не нужно.
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env
+python manage.py migrate
+python manage.py runserver
+```
+
+Сайт откроется на [localhost:8000](http://localhost:8000/). Чтобы проверить шапку после входа, создайте пользователя командой `python manage.py createsuperuser` и войдите через `/admin/`.
 
 ## Страницы
 
-- `index.html` и `hot.html` - новые и популярные вопросы.
-- `tag.html` - вопросы по тегу.
-- `question.html` - вопрос и ответы.
-- `ask.html` - новый вопрос.
-- `login.html` и `signup.html` - вход и регистрация.
-- `profile.html` - настройки профиля.
-- `base.html` - общая структура страницы.
+- `/` и `/hot/` - новые и популярные вопросы.
+- `/tag/python/` - вопросы по тегу.
+- `/question/1/` - вопрос и ответы.
+- `/ask/`, `/login/`, `/signup/` и `/profile/` - страницы форм.
