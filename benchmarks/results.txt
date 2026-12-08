@@ -1,0 +1,229 @@
+
+1. Static file through nginx
+
+This is ApacheBench, Version 2.3 <$Revision$>
+Copyright 1996 Adam Twiss, Zeus Technology Ltd, http://www.zeustech.net/
+Licensed to The Apache Software Foundation, http://www.apache.org/
+
+Benchmarking nginx (be patient).....done
+
+
+Server Software:        nginx/1.30.8
+Server Hostname:        nginx
+Server Port:            80
+
+Document Path:          /sample.html
+Document Length:        1024 bytes
+
+Concurrency Level:      10
+Time taken for tests:   0.087 seconds
+Complete requests:      1500
+Failed requests:        0
+Total transferred:      2026500 bytes
+HTML transferred:       1536000 bytes
+Requests per second:    17301.64 [#/sec] (mean)
+Time per request:       0.578 [ms] (mean)
+Time per request:       0.058 [ms] (mean, across all concurrent requests)
+Transfer rate:          22826.67 [Kbytes/sec] received
+
+Connection Times (ms)
+              min  mean[+/-sd] median   max
+Connect:        0    0   0.1      0       1
+Processing:     0    0   0.2      0       2
+Waiting:        0    0   0.2      0       2
+Total:          0    1   0.2      0       3
+ERROR: The median and mean for the total time are more than twice the standard
+       deviation apart. These results are NOT reliable.
+
+Percentage of the requests served within a certain time (ms)
+  50%      0
+  66%      1
+  75%      1
+  80%      1
+  90%      1
+  95%      1
+  98%      1
+  99%      2
+ 100%      3 (longest request)
+
+2. Static file through Gunicorn
+
+This is ApacheBench, Version 2.3 <$Revision$>
+Copyright 1996 Adam Twiss, Zeus Technology Ltd, http://www.zeustech.net/
+Licensed to The Apache Software Foundation, http://www.apache.org/
+
+Benchmarking wsgi-demo (be patient).....done
+
+
+Server Software:        gunicorn
+Server Hostname:        wsgi-demo
+Server Port:            8081
+
+Document Path:          /sample.html
+Document Length:        1024 bytes
+
+Concurrency Level:      10
+Time taken for tests:   0.161 seconds
+Complete requests:      1500
+Failed requests:        0
+Total transferred:      1768500 bytes
+HTML transferred:       1536000 bytes
+Requests per second:    9297.25 [#/sec] (mean)
+Time per request:       1.076 [ms] (mean)
+Time per request:       0.108 [ms] (mean, across all concurrent requests)
+Transfer rate:          10704.55 [Kbytes/sec] received
+
+Connection Times (ms)
+              min  mean[+/-sd] median   max
+Connect:        0    0   0.0      0       0
+Processing:     0    1   0.1      1       2
+Waiting:        0    1   0.1      1       2
+Total:          1    1   0.1      1       2
+
+Percentage of the requests served within a certain time (ms)
+  50%      1
+  66%      1
+  75%      1
+  80%      1
+  90%      1
+  95%      1
+  98%      1
+  99%      2
+ 100%      2 (longest request)
+
+3. Dynamic response through Gunicorn
+
+This is ApacheBench, Version 2.3 <$Revision$>
+Copyright 1996 Adam Twiss, Zeus Technology Ltd, http://www.zeustech.net/
+Licensed to The Apache Software Foundation, http://www.apache.org/
+
+Benchmarking wsgi-demo (be patient).....done
+
+
+Server Software:        gunicorn
+Server Hostname:        wsgi-demo
+Server Port:            8081
+
+Document Path:          /benchmark/
+Document Length:        1024 bytes
+
+Concurrency Level:      10
+Time taken for tests:   0.163 seconds
+Complete requests:      1500
+Failed requests:        0
+Total transferred:      1768500 bytes
+HTML transferred:       1536000 bytes
+Requests per second:    9181.39 [#/sec] (mean)
+Time per request:       1.089 [ms] (mean)
+Time per request:       0.109 [ms] (mean, across all concurrent requests)
+Transfer rate:          10571.15 [Kbytes/sec] received
+
+Connection Times (ms)
+              min  mean[+/-sd] median   max
+Connect:        0    0   0.0      0       0
+Processing:     0    1   0.2      1       2
+Waiting:        0    1   0.2      1       2
+Total:          1    1   0.2      1       2
+
+Percentage of the requests served within a certain time (ms)
+  50%      1
+  66%      1
+  75%      1
+  80%      1
+  90%      1
+  95%      1
+  98%      2
+  99%      2
+ 100%      2 (longest request)
+
+4. Dynamic response through nginx without cache
+
+This is ApacheBench, Version 2.3 <$Revision$>
+Copyright 1996 Adam Twiss, Zeus Technology Ltd, http://www.zeustech.net/
+Licensed to The Apache Software Foundation, http://www.apache.org/
+
+Benchmarking nginx (be patient).....done
+
+
+Server Software:        nginx/1.30.8
+Server Hostname:        nginx
+Server Port:            80
+
+Document Path:          /benchmark/
+Document Length:        1024 bytes
+
+Concurrency Level:      10
+Time taken for tests:   0.226 seconds
+Complete requests:      1500
+Failed requests:        0
+Total transferred:      1809000 bytes
+HTML transferred:       1536000 bytes
+Requests per second:    6643.61 [#/sec] (mean)
+Time per request:       1.505 [ms] (mean)
+Time per request:       0.151 [ms] (mean, across all concurrent requests)
+Transfer rate:          7824.40 [Kbytes/sec] received
+
+Connection Times (ms)
+              min  mean[+/-sd] median   max
+Connect:        0    0   0.1      0       0
+Processing:     0    1   0.3      1       4
+Waiting:        0    1   0.3      1       4
+Total:          1    1   0.3      1       4
+
+Percentage of the requests served within a certain time (ms)
+  50%      1
+  66%      2
+  75%      2
+  80%      2
+  90%      2
+  95%      2
+  98%      2
+  99%      2
+ 100%      4 (longest request)
+
+5. Dynamic response through nginx with cache
+
+This is ApacheBench, Version 2.3 <$Revision$>
+Copyright 1996 Adam Twiss, Zeus Technology Ltd, http://www.zeustech.net/
+Licensed to The Apache Software Foundation, http://www.apache.org/
+
+Benchmarking nginx (be patient).....done
+
+
+Server Software:        nginx/1.30.8
+Server Hostname:        nginx
+Server Port:            80
+
+Document Path:          /benchmark/cached/
+Document Length:        1024 bytes
+
+Concurrency Level:      10
+Time taken for tests:   0.086 seconds
+Complete requests:      1500
+Failed requests:        0
+Total transferred:      1840500 bytes
+HTML transferred:       1536000 bytes
+Requests per second:    17508.43 [#/sec] (mean)
+Time per request:       0.571 [ms] (mean)
+Time per request:       0.057 [ms] (mean, across all concurrent requests)
+Transfer rate:          20979.34 [Kbytes/sec] received
+
+Connection Times (ms)
+              min  mean[+/-sd] median   max
+Connect:        0    0   0.1      0       1
+Processing:     0    0   0.1      0       1
+Waiting:        0    0   0.1      0       1
+Total:          0    1   0.2      0       2
+ERROR: The median and mean for the total time are more than twice the standard
+       deviation apart. These results are NOT reliable.
+
+Percentage of the requests served within a certain time (ms)
+  50%      0
+  66%      1
+  75%      1
+  80%      1
+  90%      1
+  95%      1
+  98%      1
+  99%      1
+ 100%      2 (longest request)
