@@ -6,6 +6,15 @@
     </section>
     <section class="sidebar-block">
         <h2 class="h5">Лучшие участники</h2>
-        <p class="text-secondary mb-0">Рейтинг появится позже.</p>
+        <ul class="members">
+            {% for member in best_members %}
+                <li class="d-flex align-items-center gap-2">
+                    {% include 'core/includes/avatar.html' with member=member %}
+                    {{ member.first_name|default:member.username }}
+                </li>
+            {% empty %}
+                <li class="text-secondary">Пока нет участников за неделю.</li>
+            {% endfor %}
+        </ul>
     </section>
 </aside>

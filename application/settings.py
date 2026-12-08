@@ -43,6 +43,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'django.contrib.postgres',
     'core',
     'questions',
 ]
@@ -145,11 +146,44 @@ MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
 
-# Email
-# https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
+REDIS_HOST = os.getenv('REDIS_HOST', 'localhost')
+REDIS_PORT = os.getenv('REDIS_PORT', '6379')
+REDIS = f'redis://{REDIS_HOST}:{REDIS_PORT}'
+CACHES = {
+    'default': {
+        'BACKEND': 'django_redis.cache.RedisCache',
+        'LOCATION': f"{REDIS}/{os.getenv('REDIS_CACHE_DB', '0')}",
+        'OPTIONS': {'IGNORE_EXCEPTIONS': True, 'SOCKET_CONNECT_TIMEOUT': 1, 'SOCKET_TIMEOUT': 1},
+    },
+}
 
+SIDEBAR_REFRESH_SECONDS = int(os.getenv('SIDEBAR_REFRESH_SECONDS', '60'))
+CELERY_BROKER_URL = f"{REDIS}/{os.getenv('REDIS_BROKER_DB', '1')}"
+CELERY_BROKER_CONNECTION_RETRY_ON_STARTUP = True
+CELERY_TASK_PUBLISH_RETRY = False
+CELERY_BEAT_SCHEDULER = 'redbeat.RedBeatScheduler'
+CELERY_REDBEAT_REDIS_URL = f"{REDIS}/{os.getenv('REDIS_BEAT_DB', '2')}"
+CELERY_BEAT_SCHEDULE = {
+    'popular-tags': {'task': 'questions.tasks.refresh_popular_tags', 'schedule': SIDEBAR_REFRESH_SECONDS},
+    'best-members': {'task': 'questions.tasks.refresh_best_members', 'schedule': SIDEBAR_REFRESH_SECONDS},
+}
+
+CENTRIFUGO_API_URL = os.getenv('CENTRIFUGO_API_URL', 'http://localhost:9000/api/publish')
+CENTRIFUGO_WS_URL = os.getenv('CENTRIFUGO_WS_URL', 'ws://localhost:8001/connection/websocket')
+CENTRIFUGO_HTTP_API_KEY = os.getenv('CENTRIFUGO_HTTP_API_KEY', '')
+CENTRIFUGO_CLIENT_TOKEN_HMAC_SECRET_KEY = os.getenv('CENTRIFUGO_CLIENT_TOKEN_HMAC_SECRET_KEY', '')
+
+DEFAULT_FROM_EMAIL = os.getenv('DEFAULT_FROM_EMAIL', 'forum@example.invalid')
 MAILERS = {
     'default': {
-        'BACKEND': 'django.core.mail.backends.console.EmailBackend',
+        'BACKEND': 'django.core.mail.backends.smtp.EmailBackend',
+        'OPTIONS': {
+            'host': os.getenv('EMAIL_HOST', 'localhost'),
+            'port': int(os.getenv('EMAIL_PORT', '1025')),
+            'use_tls': os.getenv('EMAIL_USE_TLS', 'False') == 'True',
+            'username': os.getenv('EMAIL_HOST_USER', ''),
+            'password': os.getenv('EMAIL_HOST_PASSWORD', ''),
+            'timeout': 5,
+        },
     },
 }

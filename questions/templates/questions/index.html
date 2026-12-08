@@ -1,8 +1,8 @@
 {% extends 'questions/listing.html' %}
 
-{% block title %}Новые вопросы{% endblock %}
+{% block title %}{% if term %}Поиск{% else %}Новые вопросы{% endif %}{% endblock %}
 
-{% block heading %}Новые вопросы{% endblock %}
+{% block heading %}{% if term %}Результаты поиска{% else %}Новые вопросы{% endif %}{% endblock %}
 
 {% block heading_link %}
     <a href="{% url 'hot' %}">Популярные вопросы</a>

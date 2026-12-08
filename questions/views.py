@@ -1,11 +1,16 @@
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import redirect_to_login
+from django.db import transaction
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
-from django.views.decorators.http import require_http_methods
+from django.views.decorators.http import require_GET, require_http_methods
 
 from .forms import AnswerForm, QuestionForm
 from .models import Answer, Question, Tag
+from .search import search_questions
+from .tasks import notify_question_author, publish_answer
 from .utils import ANSWERS_PER_PAGE, QUESTIONS_PER_PAGE, paginate
 
 
@@ -15,7 +20,22 @@ def listing(request, template, questions, **context):
 
 
 def index(request):
-    return listing(request, 'questions/index.html', Question.objects.newest())
+    term = request.GET.get('q', '').strip()[:100]
+    questions = Question.objects.newest()
+    if term:
+        questions = search_questions(questions, term)
+    return listing(request, 'questions/index.html', questions, term=term)
+
+
+@require_GET
+def suggestions(request):
+    term = request.GET.get('q', '').strip()[:100]
+    if len(term) < 2:
+        return JsonResponse({'questions': []})
+    questions = search_questions(Question.objects.only('title'), term)[:6]
+    return JsonResponse({
+        'questions': [{'title': item.title, 'url': item.get_absolute_url()} for item in questions],
+    })
 
 
 def hot(request):
@@ -30,7 +50,9 @@ def tag(request, tag_name):
 def question_page(request, item, form=None):
     answers = Answer.objects.for_question(item).with_user_vote(request.user)
     page = paginate(answers, request, per_page=ANSWERS_PER_PAGE)
-    return render(request, 'questions/question.html', {'question': item, 'page': page, 'form': form})
+    return render(request, 'questions/question.html', {
+        'question': item, 'page': page, 'form': form, 'websocket_url': settings.CENTRIFUGO_WS_URL,
+    })
 
 
 @login_required
@@ -39,6 +61,9 @@ def add_answer(request, item):
     form = AnswerForm(request.POST, author=request.user, question=item)
     if form.is_valid():
         answer = form.save()
+        url = request.build_absolute_uri(item.get_absolute_url())
+        transaction.on_commit(lambda: publish_answer.delay(answer.pk), robust=True)
+        transaction.on_commit(lambda: notify_question_author.delay(answer.pk, url), robust=True)
         messages.success(request, 'Ответ добавлен.')
         return redirect(answer.get_absolute_url())
     return question_page(request, item, form)

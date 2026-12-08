@@ -1,10 +1,12 @@
 from django.conf import settings
+from django.contrib.postgres.indexes import GinIndex
 from django.core.validators import RegexValidator
 from django.db import models
 from django.urls import reverse
 from django.utils import timezone
 
 from .managers import AnswerQuerySet, QuestionQuerySet, TagQuerySet
+from .search import question_vector
 from .utils import ANSWERS_PER_PAGE
 
 
@@ -39,7 +41,10 @@ class Question(models.Model):
     objects = QuestionQuerySet.as_manager()
 
     class Meta:
-        indexes = [models.Index(fields=['-created_at', '-id'])]
+        indexes = [
+            models.Index(fields=['-created_at', '-id']),
+            GinIndex(question_vector(), name='question_search_gin'),
+        ]
         verbose_name = 'вопрос'
         verbose_name_plural = 'вопросы'
 

@@ -7,6 +7,11 @@
     <link rel="stylesheet" href="{% static 'questions/css/questions.css' %}">
 {% endblock %}
 
+{% block scripts %}
+    <script src="{% static 'questions/js/vendor/centrifuge.js' %}" defer></script>
+    <script src="{% static 'questions/js/realtime.js' %}" defer></script>
+{% endblock %}
+
 {% block content %}
 <article class="question-full p-3 p-md-4 mb-4">
     <div class="d-flex gap-3">
@@ -19,7 +24,7 @@
             <h1 class="h3">{{ question.title }}</h1>
             <p class="question-full__text">{{ question.text }}</p>
             <div class="d-flex flex-wrap align-items-center gap-3 question-meta">
-                <span>Ответов: {{ question.answers_count }}</span>
+                <span>Ответов: <span id="answer-count">{{ question.answers_count }}</span></span>
                 {% include 'questions/includes/tags.html' with tags=question.tags.all %}
                 <span>{{ question.author.first_name|default:question.author.username }}</span>
                 <time datetime="{{ question.created_at|date:'c' }}" class="ms-sm-auto">{{ question.created_at|date:'j E, H:i' }}</time>
@@ -29,11 +34,16 @@
 </article>
 
 <h2 class="h5 mb-3" id="answers">Ответы</h2>
-<div class="d-flex flex-column gap-3 mb-4">
+<div class="alert alert-info" id="new-answer" role="status" hidden>
+    Появился новый ответ. <a href="?page=1#answers">К первой странице ответов</a>
+</div>
+<div class="d-flex flex-column gap-3 mb-4" id="answer-list"
+     data-page="{{ page.number }}" data-channel="questions:{{ question.pk }}"
+     data-websocket-url="{{ websocket_url }}" data-token-url="{% url 'realtime-token' %}">
     {% for answer in page %}
         {% include 'questions/includes/answer_card.html' %}
     {% empty %}
-        <p class="text-secondary">Пока никто не ответил. Будьте первым!</p>
+        <p class="text-secondary" id="no-answers">Пока никто не ответил. Будьте первым!</p>
     {% endfor %}
 </div>
 
