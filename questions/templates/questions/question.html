@@ -9,7 +9,7 @@
 
 {% block scripts %}
     <script src="{% static 'questions/js/vendor/centrifuge.js' %}" defer></script>
-    <script src="{% static 'questions/js/realtime.js' %}" defer></script>
+    <script src="{% static 'questions/js/realtime.js' %}?v=2" defer></script>
 {% endblock %}
 
 {% block content %}
@@ -38,7 +38,8 @@
     Появился новый ответ. <a href="?page=1#answers">К первой странице ответов</a>
 </div>
 <div class="d-flex flex-column gap-3 mb-4" id="answer-list"
-     data-page="{{ page.number }}" data-channel="questions:{{ question.pk }}"
+     data-page="{{ page.number }}" data-page-size="{{ page.paginator.per_page }}"
+     data-channel="questions:{{ question.pk }}"
      data-websocket-url="{{ websocket_url }}" data-token-url="{% url 'realtime-token' %}">
     {% for answer in page %}
         {% include 'questions/includes/answer_card.html' %}
@@ -47,7 +48,9 @@
     {% endfor %}
 </div>
 
-{% include 'core/includes/pagination.html' with label='Страницы ответов' anchor='#answers' %}
+<div id="answer-pagination" data-pages="{{ page.paginator.num_pages }}">
+    {% include 'core/includes/pagination.html' with label='Страницы ответов' anchor='#answers' %}
+</div>
 
 {% if user.is_authenticated %}
     <form class="form-card mt-4" id="answer-form" method="post">
