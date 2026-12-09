@@ -15,7 +15,7 @@
     {% for question in page %}
         {% include 'questions/includes/question_card.html' %}
     {% empty %}
-        <p class="text-secondary">Пока нет ни одного вопроса.</p>
+        <p class="text-secondary">{% if term %}Вопросы не найдены.{% else %}Пока нет ни одного вопроса.{% endif %}</p>
     {% endfor %}
 </div>
 

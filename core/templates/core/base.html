@@ -30,5 +30,7 @@
     <span data-forum-login="{% url 'login' %}" hidden></span>
     <script src="{% static 'questions/js/actions.js' %}" defer></script>
 {% endif %}
+<script src="{% static 'core/js/search.js' %}" defer></script>
+{% block scripts %}{% endblock %}
 </body>
 </html>

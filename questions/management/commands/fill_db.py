@@ -4,6 +4,7 @@ from uuid import uuid4
 
 from django.contrib.auth import get_user_model
 from django.contrib.auth.hashers import make_password
+from django.core.cache import cache
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.utils import timezone
@@ -125,6 +126,7 @@ class Command(BaseCommand):
             raise CommandError('Укажите ratio не меньше 2: одного пользователя недостаточно для уникальных оценок.')
         with transaction.atomic():
             populate(ratio)
+        cache.delete_many(('sidebar:tags', 'sidebar:members'))
         self.stdout.write(self.style.SUCCESS(
             f'Добавлено: {ratio} пользователей, {10 * ratio} вопросов, '
             f'{100 * ratio} ответов, {ratio} тегов, {200 * ratio} оценок.',
